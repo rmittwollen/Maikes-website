@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Our Memories</title>
+  <style>
+    /* ── Reset & Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #333;
+      background: #f9f7f4;
+      line-height: 1.6;
+    }
+
+    /* ── Navigation ── */
+    nav {
+      position: fixed; top: 0; left: 0; width: 100%;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 1px 8px rgba(0,0,0,0.08);
+      z-index: 100;
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      padding: 1rem 2rem;
+    }
+    nav a {
+      text-decoration: none;
+      color: #555;
+      font-weight: 600;
+      font-size: 0.95rem;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      transition: color 0.3s;
+      position: relative;
+    }
+    nav a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px; left: 0;
+      width: 0; height: 2px;
+      background: #b5704f;
+      transition: width 0.3s;
+    }
+    nav a:hover { color: #b5704f; }
+    nav a:hover::after { width: 100%; }
+
+    /* ── Hero ── */
+    .hero {
+      height: 60vh;
+      min-height: 350px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 2rem;
+      margin-top: 52px;
+    }
+    .hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.5rem);
+      font-weight: 300;
+      letter-spacing: 3px;
+      margin-bottom: 0.5rem;
+    }
+    .hero p {
+      font-size: 1.15rem;
+      opacity: 0.85;
+      max-width: 500px;
+    }
+
+    /* ── Sections ── */
+    section {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 5rem 2rem 3rem;
+    }
+
+    section h2 {
+      font-size: 2rem;
+      font-weight: 300;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #444;
+      text-align: center;
+      margin-bottom: 0.4rem;
+    }
+
+    .section-divider {
+      width: 60px; height: 3px;
+      background: #b5704f;
+      margin: 0 auto 2.5rem;
+      border-radius: 2px;
+    }
+
+    /* ── Image Gallery Grid ── */
+    .gallery {
+      display: grid;
+      gap: 1.2rem;
+    }
+    .gallery.single {
+      grid-template-columns: 1fr;
+      max-width: 750px;
+      margin: 0 auto;
+    }
+    .gallery.double {
+      grid-template-columns: 1fr 1fr;
+    }
+    .gallery.triple {
+      grid-template-columns: 1fr 1fr;
+    }
+    .gallery.triple .gallery-item:last-child {
+      grid-column: 1 / -1;
+      max-width: 750px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .gallery-item {
+      position: relative;
+      overflow: hidden;
+      border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.10);
+      cursor: pointer;
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+    }
+    .gallery-item:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.18);
+    }
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.5s ease;
+    }
+    .gallery-item:hover img {
+      transform: scale(1.03);
+    }
+    .gallery-item .caption {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      background: linear-gradient(transparent, rgba(0,0,0,0.6));
+      color: white;
+      padding: 2.5rem 1.2rem 1rem;
+      font-size: 0.95rem;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    .gallery-item:hover .caption {
+      opacity: 1;
+    }
+
+    /* ── Video Section ── */
+    .video-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+    .video-card {
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.10);
+      background: #fff;
+    }
+    .video-card video {
+      width: 100%;
+      display: block;
+    }
+    .video-card .video-label {
+      padding: 1rem 1.2rem;
+      font-weight: 600;
+      color: #555;
+      font-size: 0.95rem;
+      text-align: center;
+    }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 3rem 2rem;
+      color: #999;
+      font-size: 0.85rem;
+      border-top: 1px solid #eee;
+      margin-top: 3rem;
+    }
+
+    /* ── Lightbox ── */
+    .lightbox {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.9);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      cursor: zoom-out;
+    }
+    .lightbox.active { display: flex; }
+    .lightbox img {
+      max-width: 90vw;
+      max-height: 90vh;
+      border-radius: 6px;
+      box-shadow: 0 0 40px rgba(0,0,0,0.5);
+    }
+    .lightbox-close {
+      position: absolute;
+      top: 1.5rem; right: 2rem;
+      color: white;
+      font-size: 2rem;
+      cursor: pointer;
+      background: none; border: none;
+      opacity: 0.7;
+      transition: opacity 0.2s;
+    }
+    .lightbox-close:hover { opacity: 1; }
+
+    /* ── Responsive ── */
+    @media (max-width: 700px) {
+      nav { gap: 1rem; padding: 0.8rem 1rem; flex-wrap: wrap; }
+      nav a { font-size: 0.8rem; }
+      .gallery.double,
+      .gallery.triple { grid-template-columns: 1fr; }
+      .gallery.triple .gallery-item:last-child { max-width: 100%; }
+      .video-grid { grid-template-columns: 1fr; }
+      section { padding: 3.5rem 1.2rem 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav>
+    <a href="#family">Family</a>
+    <a href="#food">Food</a>
+    <a href="#garden">Garden &amp; House</a>
+    <a href="#softball">Softball</a>
+  </nav>
+
+  <!-- Hero -->
+  <div class="hero">
+    <h1>Our Memories</h1>
+    <p>A collection of our favorite moments together</p>
+  </div>
+
+  <!-- Family Section -->
+  <section id="family">
+    <h2>Family</h2>
+    <div class="section-divider"></div>
+    <div class="gallery single">
+      <div class="gallery-item" onclick="openLightbox(this)">
+        <img src="./Family/Families.jpg" alt="The whole family together">
+        <div class="caption">The whole family together</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Food Section -->
+  <section id="food">
+    <h2>Food</h2>
+    <div class="section-divider"></div>
+    <div class="gallery single">
+      <div class="gallery-item" onclick="openLightbox(this)">
+        <img src="./Food/Having%20Pizza.jpg" alt="Having Pizza together">
+        <div class="caption">Pizza time!</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Garden & House Section -->
+  <section id="garden">
+    <h2>Garden &amp; House</h2>
+    <div class="section-divider"></div>
+    <div class="gallery triple">
+      <div class="gallery-item" onclick="openLightbox(this)">
+        <img src="./Garden%20House/Garden%20I.jpg" alt="In the garden">
+        <div class="caption">In the garden</div>
+      </div>
+      <div class="gallery-item" onclick="openLightbox(this)">
+        <img src="./Garden%20House/Garden%20II.jpg" alt="Enjoying the outdoors">
+        <div class="caption">Enjoying the outdoors</div>
+      </div>
+      <div class="gallery-item" onclick="openLightbox(this)">
+        <img src="./Garden%20House/House.jpg" alt="The house">
+        <div class="caption">The house</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Softball Section -->
+  <section id="softball">
+    <h2>Softball</h2>
+    <div class="section-divider"></div>
+    <div class="video-grid">
+      <div class="video-card">
+        <video controls preload="metadata">
+          <source src="./Softball/Annette%20Softball%20Video.mp4" type="video/mp4">
+          Your browser does not support the video tag.
+        </video>
+        <div class="video-label">Annette</div>
+      </div>
+      <div class="video-card">
+        <video controls preload="metadata">
+          <source src="./Softball/Maike%20softball%20video.mp4" type="video/mp4">
+          Your browser does not support the video tag.
+        </video>
+        <div class="video-label">Maike</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    &copy; 2026 &middot; Our Memories
+  </footer>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <button class="lightbox-close" onclick="closeLightbox()">&times;</button>
+    <img id="lightbox-img" src="" alt="">
+  </div>
+
+  <script>
+    function openLightbox(el) {
+      const img = el.querySelector('img');
+      document.getElementById('lightbox-img').src = img.src;
+      document.getElementById('lightbox').classList.add('active');
+    }
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('active');
+    }
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeLightbox();
+    });
+  </script>
+
+</body>
+</html>
